@@ -326,6 +326,7 @@ contains
     real(c_double), allocatable :: dphi(:)
     real(c_double), allocatable :: phi_path(:, :)
     integer(c_int) :: v_mode
+    real(c_double) :: fratio_conv
     integer :: batched
     type(c_funptr) :: grad_many_ptr
     character(len=24) :: tag
@@ -336,9 +337,12 @@ contains
     do v_mode = 0, 1
     do batched = 0, 1
       if (v_mode == 0) then
+        fratio_conv = 0.02_c_double  ! the default
         call full_tunneling(path_pts, pot, res, st)
       else
-        call full_tunneling(path_pts, pot, res, st, v_mode="direct")
+        fratio_conv = 0.005_c_double
+        call full_tunneling(path_pts, pot, res, st, v_mode="direct",  &
+          fratio_conv=real(fratio_conv, wp))
       end if
       call check_true("ft native status", st == status_ok)
       if (batched == 1) then
@@ -355,7 +359,7 @@ contains
         real(path_pts, c_double), c_funloc(v2d_c), c_funloc(grad2d_c),  &
         grad_many_ptr, 20_c_int, 0_c_int, 0_c_int, 100_c_int, v_mode, 2.0_c_double,  &
         500_c_int, 10_c_int, 3_c_int, 0_c_int, 0_c_int, 1.0e-4_c_double,  &
-        1.0e-4_c_double, h, status)
+        1.0e-4_c_double, fratio_conv, h, status)
       call check_true("ft status", status == status_ok)
       call fortransitions_ft_result_sizes(h, nprof, ndim)
       call check_true("ft sizes",  &

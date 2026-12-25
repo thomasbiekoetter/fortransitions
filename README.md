@@ -36,7 +36,10 @@ the paper for which this Fortran port was developed
 ## Ported so far
 
 - `pathDeformation.fullTunneling` → `full_tunneling`: multi-field
-  instanton calculation via iterative path deformation.
+  instanton calculation via iterative path deformation. The optional
+  argument `fratio_conv` (default 0.02, `fRatioConv` in Python) sets how
+  accurately the path is determined. Use a smaller value, e.g. 0.005, if
+  the action has to vary smoothly with the parameters of the potential.
 - `tunneling1D.SingleFieldInstanton` → `single_field_instanton`:
   one-dimensional instantons via the overshoot/undershoot method.
 - `pathDeformation.SplinePath` → `spline_path`, with two modes selected

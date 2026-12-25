@@ -90,3 +90,13 @@ for name, fy in [("2d thin", 2.), ("2d thick", 80.)]:
     print("npoints = %d" % len(p.R))
     print("Phi2D[0]  = (%.8e, %.8e)" % tuple(Y.Phi[0]))
     print("Phi2D[-1] = (%.8e, %.8e)" % tuple(Y.Phi[-1]))
+
+# Stricter convergence criterion of the deformation
+m = Potential(c=5., fx=0., fy=80.)
+Y = pd.fullTunneling([[1., 1.], [0., 0.]], m.V, m.dV, verbose=False,
+                     tunneling_findProfile_params={"xtol": 1e-9,
+                                                   "phitol": 1e-9},
+                     deformation_deform_params={"fRatioConv": 0.005})
+print("=== 2d thick, fRatioConv = 0.005 ===")
+print("action  = %.10e" % Y.action)
+print("fRatio  = %.6e" % Y.fRatio)

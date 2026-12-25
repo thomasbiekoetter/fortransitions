@@ -237,6 +237,14 @@ def test_2d():
     res = ft.fullTunneling([[1.0, 1.0], [0.0, 0.0]], V, dV, verbose=True)
     assert_close("2d thick: action", res.action, 4.5036661308, 5e-3)
 
+    # Stricter convergence criterion of the deformation
+    res = ft.fullTunneling([[1.0, 1.0], [0.0, 0.0]], V, dV,
+                           tunneling_findProfile_params=dict(xtol=1e-9,
+                                                             phitol=1e-9),
+                           deformation_deform_params=dict(fRatioConv=0.005))
+    assert_close("2d thick, fRatioConv=0.005: action", res.action,
+                 4.4569130340, 1e-3)
+
 
 def test_narrow_barrier():
     V, dV = narrow_barrier_potential()
@@ -479,6 +487,14 @@ def test_validation():
                   lambda: ft.fullTunneling(
                       path, V, dV,
                       tunneling_findProfile_params=dict(thinCutoff=0.1)))
+    assert_raises("unsupported deformPath key", NotImplementedError,
+                  lambda: ft.fullTunneling(
+                      path, V, dV,
+                      deformation_deform_params=dict(startstep=1e-3)))
+    assert_raises("fRatioConv=0", ValueError,
+                  lambda: ft.fullTunneling(
+                      path, V, dV,
+                      deformation_deform_params=dict(fRatioConv=0)))
     assert_raises("negative alpha", ValueError,
                   lambda: ft.SingleFieldInstanton(1.0, 0.0, v1_thin,
                                                   alpha=-1))

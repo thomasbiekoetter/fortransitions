@@ -233,6 +233,14 @@ contains
     call assert_close("2d thick: action", res%action,  &
       4.5036661308_wp, 5.0e-3_wp)
 
+    ! The same with a stricter convergence criterion of the deformation.
+    ! The default differs from this reference value by 7e-3.
+    call full_tunneling(path_pts, pot, res, status, xtol=1.0e-9_wp,  &
+      phitol=1.0e-9_wp, fratio_conv=5.0e-3_wp)
+    call assert_status("2d thick, fratio_conv: full_tunneling", status)
+    call assert_close("2d thick, fratio_conv: action", res%action,  &
+      4.4569130340_wp, 1.0e-3_wp)
+
   end subroutine test_2d
 
   subroutine test_narrow_barrier()

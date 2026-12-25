@@ -141,7 +141,7 @@ directly for other numerical failures. An exception raised inside `V` or
 - `fullTunneling` supports these parameter keys: `alpha` in
   `tunneling_init_params`; `npoints`, `xtol`, `phitol` in
   `tunneling_findProfile_params`; `nb`, `kb`, `fix_start`, `fix_end` in
-  `deformation_init_params`; and `verbose` in
+  `deformation_init_params`; and `fRatioConv`, `verbose` in
   `deformation_deform_params`. The options `save_all_steps` and
   `callback`, other tunneling or deformation classes, and any other keys
   raise `NotImplementedError`. `fixEndCutoff` is ignored, as it is in

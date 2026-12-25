@@ -55,7 +55,7 @@ full_tunneling = _declare("fortransitions_full_tunneling", [
     c_int, c_int,                         # v_spline_samples, v_mode
     c_double, c_int, c_int, c_int,        # alpha, npoints, nb, kb
     c_int, c_int,                         # fix_start, fix_end
-    c_double, c_double,                   # xtol, phitol
+    c_double, c_double, c_double,         # xtol, phitol, fratio_conv
     p_void_p, p_int,                      # handle, status
 ])
 ft_result_sizes = _declare("fortransitions_ft_result_sizes", [

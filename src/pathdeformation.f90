@@ -58,7 +58,7 @@ contains
 
   subroutine full_tunneling(path_pts, pot, res, status, maxiter, verbose,  &
       v_spline_samples, alpha, npoints, nb, kb, fix_start, fix_end,  &
-      deform_verbose, xtol, phitol, v_mode)
+      deform_verbose, xtol, phitol, v_mode, fratio_conv)
     !! Calculate the instanton solution in multiple field dimensions.
     !! Port of pathDeformation.fullTunneling (with the default
     !! tunneling_class = SingleFieldInstanton and
@@ -116,6 +116,16 @@ contains
       !! "direct" if the barrier is narrow compared to the path length,
       !! e.g. very close to the metastable minimum, where 100 samples do
       !! not resolve it.
+    real(wp), intent(in), optional :: fratio_conv
+      !! Convergence criterion of the path deformation (default 0.02, like
+      !! Python; must be positive): the deformation stops when the ratio
+      !! of the maximum normal force to the maximum potential gradient is
+      !! below it (on the first step, below 5*fratio_conv). Smaller values
+      !! (e.g. 0.005) reduce the small jumps of the action when the
+      !! parameters of the potential are varied. If the path cannot be
+      !! resolved to this accuracy with nb basis splines, all maxiter
+      !! iterations are used and `res%converged` is false, although the
+      !! action can be accurate.
 
     integer :: maxiter_
     logical :: verbose_
@@ -144,6 +154,11 @@ contains
     if (present(deform_verbose)) deform_verbose_ = deform_verbose
     if (maxiter_ <= 0) then
       error stop "full_tunneling: maxiter must be positive"
+    end if
+    if (present(fratio_conv)) then
+      if (fratio_conv <= 0.0_wp) then
+        error stop "full_tunneling: fratio_conv must be positive"
+      end if
     end if
 
     status = status_ok
@@ -203,7 +218,8 @@ contains
         status = st
         return
       end if
-      call deform_obj%deform_path(converged, st, verbose=deform_verbose_)
+      call deform_obj%deform_path(converged, st,  &
+        fratio_conv=fratio_conv, verbose=deform_verbose_)
       if (st == err_deformation) then
         ! Mirrors the Python code, which catches DeformationError, prints
         ! it and continues with converged = False.

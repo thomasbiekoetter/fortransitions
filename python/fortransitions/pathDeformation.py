@@ -126,7 +126,10 @@ def fullTunneling(path_pts, V, dV, maxiter=20, fixEndCutoff=.03,
     deformation_init_params : dict, optional
         Supported keys: ``nb``, ``kb``, ``fix_start``, ``fix_end``.
     deformation_deform_params : dict, optional
-        Supported key: ``verbose`` (default: the value of `verbose`).
+        Supported keys: ``fRatioConv`` (convergence criterion of the path
+        deformation, default 0.02; a smaller value, e.g. 0.005, gives an
+        action that varies more smoothly with the parameters of the
+        potential) and ``verbose`` (default: the value of `verbose`).
     vectorized : bool or None, optional
         Whether dV can be called with many points at once (not part of
         cosmoTransitions). None (default) detects it on the first call: dV
@@ -168,7 +171,7 @@ def fullTunneling(path_pts, V, dV, maxiter=20, fixEndCutoff=.03,
         raise NotImplementedError(
             "fullTunneling: deformation_init_params v2min is not supported")
     ddp = _take(deformation_deform_params, "deformation_deform_params",
-                ["verbose"])
+                ["fRatioConv", "verbose"])
 
     pts = np.asfortranarray(path_pts, dtype=np.float64)
     if pts.ndim != 2 or pts.shape[0] < 2 or pts.shape[1] < 1:
@@ -179,6 +182,7 @@ def fullTunneling(path_pts, V, dV, maxiter=20, fixEndCutoff=.03,
     npoints = int(tfp.get("npoints", 500))
     nb = int(dip.get("nb", 10))
     kb = int(dip.get("kb", 3))
+    fratio_conv = float(ddp.get("fRatioConv", 0.02))
     if maxiter < 1:
         raise ValueError("maxiter must be positive")
     if V_spline_samples is not None and int(V_spline_samples) < 1:
@@ -190,6 +194,8 @@ def fullTunneling(path_pts, V, dV, maxiter=20, fixEndCutoff=.03,
     if nb < 1 or kb < 1 or nb + 3 - kb < 2:
         raise ValueError("deformation spline requires nb >= 1, kb >= 1 and "
                          "nb >= kb - 1")
+    if not fratio_conv > 0:
+        raise ValueError("fRatioConv must be positive")
 
     guard = CallbackGuard()
     if vectorized not in (None, True, False):
@@ -207,6 +213,7 @@ def fullTunneling(path_pts, V, dV, maxiter=20, fixEndCutoff=.03,
         int(bool(dip.get("fix_start", False))),
         int(bool(dip.get("fix_end", False))),
         float(tfp.get("xtol", 1e-4)), float(tfp.get("phitol", 1e-4)),
+        fratio_conv,
         ctypes.byref(handle), ctypes.byref(status))
     handle = handle.value
     try:

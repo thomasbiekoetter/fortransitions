@@ -41,7 +41,7 @@ contains
   subroutine fortransitions_full_tunneling(npts, ndim, path_pts, v_cb,  &
       grad_cb, grad_many_cb, maxiter, verbose, deform_verbose, v_spline_samples,  &
       v_mode, alpha, npoints, nb, kb, fix_start, fix_end, xtol, phitol,  &
-      handle, status) bind(C, name="fortransitions_full_tunneling")
+      fratio_conv, handle, status) bind(C, name="fortransitions_full_tunneling")
     !! Calls full_tunneling with a potential given by C callbacks. All
     !! options are passed explicitly (no optional arguments); logical
     !! flags are 0/1, and v_mode is 0 ("spline") or 1 ("direct").
@@ -70,6 +70,7 @@ contains
     integer(c_int), value, intent(in) :: fix_end
     real(c_double), value, intent(in) :: xtol
     real(c_double), value, intent(in) :: phitol
+    real(c_double), value, intent(in) :: fratio_conv
     type(c_ptr), intent(out) :: handle
     integer(c_int), intent(out) :: status
 
@@ -93,7 +94,8 @@ contains
       v_spline_samples=int(v_spline_samples), alpha=real(alpha, wp),  &
       npoints=int(npoints), nb=int(nb), kb=int(kb),  &
       fix_start=(fix_start /= 0), fix_end=(fix_end /= 0),  &
-      xtol=real(xtol, wp), phitol=real(phitol, wp), v_mode=trim(mode))
+      xtol=real(xtol, wp), phitol=real(phitol, wp), v_mode=trim(mode),  &
+      fratio_conv=real(fratio_conv, wp))
     flush(output_unit)
 
     status = int(st, c_int)
